@@ -28,3 +28,44 @@ const handleResponse = async <T>(response: Response): Promise<T> => {
   }
   return (await response.json()) as T;
 };
+
+// Capa de acceso a a la API: cada metodo representa una operacion del CRUD
+export const productService = {
+  // GET: Acepta tanto una lista directa como una respuesta envuelta
+
+  async getAll(): Promise<Product[]> {
+    const response = await fetch(API_PRODUCTS_URL);
+    const raw = await handleResponse<Product[] | ApiResponseWrapper<Product[]>>(
+      response,
+    );
+    if (Array.isArray(raw)) return raw;
+    return raw.data ?? raw.products ?? [];
+  },
+
+  // Post: convierte los datos del fomrulario en JSON y devuelve el producto creado
+  async create(payload: ProductFormValues): Promise<Product> {
+    const response = await fetch(API_PRODUCTS_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const raw = await handleResponse<Product | ApiResponseWrapper<Product>>(
+      response,
+    );
+    if ("_id" in raw) return raw;
+    return (raw.data ?? raw.product) as Product;
+  },
+  //PUT: Envia los nuevos datos a la url del proudcto identificado por id.
+  async update(id: string, payload: ProductFormValues): Promise<Product> {
+    const response = await fetch(`${API_PRODUCTS_URL}/${id}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const raw = await handleResponse<Product | ApiResponseWrapper<Product>>(
+      response,
+    );
+    if ("_id" in raw) return raw;
+    return (raw.data ?? raw.product) as Product;
+  },
+};
