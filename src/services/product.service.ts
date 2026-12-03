@@ -68,4 +68,15 @@ export const productService = {
     if ("_id" in raw) return raw;
     return (raw.data ?? raw.product) as Product;
   },
+  // Delete: solo comprueba el estado HTTP, sin esperar un cuerpo de respuesta
+  async remove(id: string): Promise<void> {
+    const response = await fetch(`${API_PRODUCTS_URL}/${id}`, {
+      method: "DELETE",
+    });
+    if (!response.ok) {
+      throw new Error(
+        `No se pudo eliminar el producto (Error ${response.status})`,
+      );
+    }
+  },
 };
